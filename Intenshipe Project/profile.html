@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - E-commerce Store</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <h1 class="logo"><a href="index.html">ShopEase</a></h1>
+                <nav class="nav">
+                    <a href="index.html">Home</a>
+                    <a href="cart.html" class="cart-link">
+                        Cart <span class="cart-badge" id="cartBadge">0</span>
+                    </a>
+                    <a href="profile.html" class="active">Profile</a>
+                    <a href="#" id="logoutLink" style="display: none;">Logout</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="container">
+            <div class="profile-container">
+                <h2>My Profile</h2>
+                
+                <div id="loginRequired" class="empty-state" style="display: none;">
+                    <p>Please login to view your profile.</p>
+                    <a href="login.html" class="btn btn-primary">Login</a>
+                </div>
+
+                <div id="profileContent" style="display: none;">
+                    <div class="profile-card">
+                        <h3>Account Information</h3>
+                        <form id="profileForm" class="profile-form">
+                            <div class="form-group">
+                                <label for="profileFullName">Full Name *</label>
+                                <input type="text" id="profileFullName" name="fullName" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="profileEmail">Email Address</label>
+                                <input type="email" id="profileEmail" name="email" disabled>
+                                <small>Email cannot be changed</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="profilePhone">Phone Number</label>
+                                <input type="tel" id="profilePhone" name="phone">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="profileAddress">Address</label>
+                                <input type="text" id="profileAddress" name="address">
+                            </div>
+
+                            <div class="form-group-row">
+                                <div class="form-group">
+                                    <label for="profileCity">City</label>
+                                    <input type="text" id="profileCity" name="city">
+                                </div>
+                                <div class="form-group">
+                                    <label for="profileZipCode">Zip Code</label>
+                                    <input type="text" id="profileZipCode" name="zipCode">
+                                </div>
+                            </div>
+
+                            <div id="profileError" class="error-message" style="display: none;"></div>
+                            <div id="profileSuccess" class="success-message" style="display: none;"></div>
+
+                            <button type="submit" class="btn btn-primary">Update Profile</button>
+                        </form>
+                    </div>
+
+                    <div class="profile-card">
+                        <h3>Order History</h3>
+                        <div id="userOrders" class="user-orders">
+                            <!-- Orders will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 ShopEase. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="js/auth.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentUser = getCurrentUser();
+            const loginRequired = document.getElementById('loginRequired');
+            const profileContent = document.getElementById('profileContent');
+            const logoutLink = document.getElementById('logoutLink');
+
+            if (!currentUser) {
+                loginRequired.style.display = 'block';
+                profileContent.style.display = 'none';
+            } else {
+                loginRequired.style.display = 'none';
+                profileContent.style.display = 'block';
+                logoutLink.style.display = 'inline-block';
+
+                // Populate profile form
+                document.getElementById('profileFullName').value = currentUser.fullName || '';
+                document.getElementById('profileEmail').value = currentUser.email || '';
+                document.getElementById('profilePhone').value = currentUser.phone || '';
+                document.getElementById('profileAddress').value = currentUser.address || '';
+                document.getElementById('profileCity').value = currentUser.city || '';
+                document.getElementById('profileZipCode').value = currentUser.zipCode || '';
+
+                // Load user orders
+                loadUserOrders(currentUser.email);
+            }
+
+            // Handle logout
+            logoutLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (confirm('Are you sure you want to logout?')) {
+                    logoutUser();
+                    window.location.href = 'index.html';
+                }
+            });
+
+            // Handle profile update
+            document.getElementById('profileForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                const userData = {
+                    fullName: formData.get('fullName'),
+                    phone: formData.get('phone'),
+                    address: formData.get('address'),
+                    city: formData.get('city'),
+                    zipCode: formData.get('zipCode')
+                };
+
+                const result = updateUserProfile(currentUser.id, userData);
+                const errorDiv = document.getElementById('profileError');
+                const successDiv = document.getElementById('profileSuccess');
+
+                if (result.success) {
+                    successDiv.textContent = 'Profile updated successfully!';
+                    successDiv.style.display = 'block';
+                    errorDiv.style.display = 'none';
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
+                } else {
+                    errorDiv.textContent = result.message;
+                    errorDiv.style.display = 'block';
+                    successDiv.style.display = 'none';
+                }
+            });
+        });
+
+        function loadUserOrders(userEmail) {
+            const orders = loadOrders();
+            const userOrders = orders.filter(order => order.customer?.email === userEmail);
+            const ordersContainer = document.getElementById('userOrders');
+
+            if (userOrders.length === 0) {
+                ordersContainer.innerHTML = '<div class="empty-state"><p>No orders found.</p></div>';
+                return;
+            }
+
+            ordersContainer.innerHTML = userOrders
+                .sort((a, b) => new Date(b.placedAt) - new Date(a.placedAt))
+                .map(order => {
+                    const date = new Date(order.placedAt);
+                    return `
+                        <div class="order-card">
+                            <div class="order-header">
+                                <div>
+                                    <strong>Order ${order.id}</strong>
+                                    <p class="order-date">${date.toLocaleDateString()} ${date.toLocaleTimeString()}</p>
+                                </div>
+                                <div class="order-total">${formatCurrency(order.total)}</div>
+                            </div>
+                            <div class="order-items-list">
+                                ${order.items.map(item => `
+                                    <div class="order-item-row">
+                                        <span>${item.name} × ${item.quantity}</span>
+                                        <span>${formatCurrency(item.price * item.quantity)}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+            function formatCurrency(value) {
+                return new Intl.NumberFormat('en-US', {
+                    style: 'currency',
+                    currency: 'USD'
+                }).format(value);
+            }
+        }
+    </script>
+</body>
+</html>
+
+
+

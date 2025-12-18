@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Product Management</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <h1 class="logo"><a href="index.html">ShopEase Admin</a></h1>
+                <nav class="nav">
+                    <a href="index.html">Store</a>
+                    <a href="cart.html">Cart</a>
+                    <a href="admin.html" class="active">Admin</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="container">
+            <div class="admin-container">
+                <div class="admin-header">
+                    <h2>Product Management</h2>
+                    <button class="btn btn-primary" id="addProductBtn">+ Add New Product</button>
+                </div>
+
+                <!-- Product Form (Create/Edit) -->
+                <div id="productFormContainer" class="product-form-container" style="display: none;">
+                    <div class="form-card">
+                        <h3 id="formTitle">Add New Product</h3>
+                        <form id="productForm" class="admin-form">
+                            <input type="hidden" id="productId" name="id">
+                            
+                            <div class="form-group">
+                                <label for="productName">Product Name *</label>
+                                <input type="text" id="productName" name="name" required>
+                            </div>
+
+                            <div class="form-group-row">
+                                <div class="form-group">
+                                    <label for="productPrice">Price *</label>
+                                    <input type="number" id="productPrice" name="price" step="0.01" min="0" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="productCategory">Category *</label>
+                                    <select id="productCategory" name="category" required>
+                                        <option value="">Select Category</option>
+                                        <option value="Electronics">Electronics</option>
+                                        <option value="Accessories">Accessories</option>
+                                        <option value="Clothing">Clothing</option>
+                                        <option value="Home">Home</option>
+                                        <option value="Sports">Sports</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="productDescription">Description *</label>
+                                <textarea id="productDescription" name="description" rows="4" required></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="productImage">Image URL *</label>
+                                <input type="url" id="productImage" name="image" placeholder="https://images.unsplash.com/..." required>
+                                <small>Use Unsplash or other image hosting service URLs</small>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">Save Product</button>
+                                <button type="button" class="btn btn-secondary" id="cancelFormBtn">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Products Table -->
+                <div class="products-table-container">
+                    <div class="table-card">
+                        <h3>All Products</h3>
+                        <div id="productsTable" class="products-table">
+                            <!-- Products will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 ShopEase. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="js/products.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
+
